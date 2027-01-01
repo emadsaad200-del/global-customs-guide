@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0a0f1d">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="manifest.json">
+    <title>دليل التخليص الجمركي العالمي</title>
+    <script src="https://tailwindcss.com"></script>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <script src="https://telegram.org"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Cairo', 'sans-serif'] },
+                    colors: { navy: { 900: '#0a0f1d', 800: '#111827', 700: '#1e293b' } }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+        .glass { background: rgba(30, 41, 59, 0.75); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .light .glass { background: rgba(255, 255, 255, 0.95); border: 1px solid rgba(0, 0, 0, 0.08); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-navy-900 dark:text-slate-100 min-h-screen pb-20">
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-40 glass border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-white text-xl shadow-lg">🌐</div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-extrabold leading-tight">دليل الجمارك العالمي</h1>
+                    <p class="text-[11px] text-slate-400">أنظمة التخليص في 30 دولة</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button id="installBtn" class="hidden px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs shadow">📲 تثبيت التطبيق</button>
+                <button id="themeToggle" class="p-2 rounded-xl glass text-sm" title="تغيير المظهر">🌓</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Search & Filter Section -->
+    <section class="max-w-5xl mx-auto px-4 pt-5 pb-4">
+        <div class="glass rounded-2xl p-4 shadow-lg space-y-3">
+            <div class="relative">
+                <span class="absolute right-3.5 top-3 text-slate-400 text-sm">🔍</span>
+                <input type="text" id="searchInput" placeholder="ابحث بدولة (مصر، الصين...) أو نظام (ACI، سابر، نافذة)..." 
+                       class="w-full pr-10 pl-4 py-2.5 rounded-xl bg-white dark:bg-navy-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-cyan-500 text-sm">
+            </div>
+            <div class="flex items-center justify-between gap-2">
+                <select id="regionFilter" class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-navy-800 border border-slate-300 dark:border-slate-700 text-xs focus:outline-none">
+                    <option value="ALL">🌍 كل القارات والمناطق (30 دولة)</option>
+                    <option value="الخليج والشرق الأوسط">الخليج والشرق الأوسط</option>
+                    <option value="الشرق الأوسط وأفريقيا">الشرق الأوسط وأفريقيا</option>
+                    <option value="أوروبا">أوروبا</option>
+                    <option value="آسيا">آسيا</option>
+                    <option value="أمريكا الشمالية">أمريكا الشمالية</option>
+                    <option value="أمريكا الجنوبية">أمريكا الجنوبية</option>
+                    <option value="أفريقيا">أفريقيا</option>
+                    <option value="أوقيانوسيا">أوقيانوسيا</option>
+                </select>
+                <span class="text-xs text-slate-400 px-2">النتائج: <strong id="countryCount" class="text-cyan-400">0</strong></span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Cards Grid -->
+    <main class="max-w-5xl mx-auto px-4">
+        <div id="countriesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </main>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 inset-x-0 z-40 glass border-t border-slate-200 dark:border-slate-800 py-2 px-6">
+        <div class="max-w-md mx-auto flex items-center justify-around text-xs">
+            <button onclick="resetView()" class="flex flex-col items-center gap-1 text-cyan-400 font-bold">
+                <span class="text-lg">🏠</span>
+                <span>الرئيسية</span>
+            </button>
+            <button onclick="filterEasy()" class="flex flex-col items-center gap-1 text-slate-400 hover:text-cyan-400">
+                <span class="text-lg">⚡</span>
+                <span>الأسرع تخليصاً</span>
+            </button>
+            <a href="https://t.me" target="_blank" class="flex flex-col items-center gap-1 text-slate-400 hover:text-cyan-400">
+                <span class="text-lg">🤖</span>
+                <span>بوت التعريفة</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Country Full Details Modal (Mobile Sheet Style) -->
+    <div id="countryModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm overflow-y-auto p-3 sm:p-6 flex items-end sm:items-center justify-center">
+        <div class="bg-white dark:bg-navy-800 border border-slate-200 dark:border-slate-700 rounded-t-3xl sm:rounded-3xl max-w-3xl w-full max-h-[88vh] overflow-y-auto shadow-2xl">
+            <div id="modalContent" class="p-5 sm:p-7"></div>
+        </div>
+    </div>
+
+    <script>
+        if (window.Telegram && window.Telegram.WebApp) {
+            window.Telegram.WebApp.ready();
+            window.Telegram.WebApp.expand();
+        }
+
+        let allCountries = [];
+        let deferredPrompt;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('installBtn').classList.remove('hidden');
+        });
+
+        document.getElementById('installBtn').addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                await deferredPrompt.userChoice;
+                deferredPrompt = null;
+                document.getElementById('installBtn').classList.add('hidden');
+            }
+        });
+
+        async function loadCountries() {
+            try {
+                const res = await fetch('countries_data.json');
+                const data = await res.json();
+                allCountries = data.countries || [];
+                renderCountries(allCountries);
+            } catch (err) {
+                document.getElementById('countriesGrid').innerHTML = `<div class="col-span-full text-center p-8 glass rounded-2xl text-rose-400">⚠️ تعذر تحميل البيانات، تأكد من تفعيل GitHub Pages.</div>`;
+            }
+        }
+
+        function getBadgeColor(level) {
+            if (level.includes('منخفض')) return 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+            if (level.includes('مرتفع')) return 'bg-rose-500/15 text-rose-400 border-rose-500/30';
+            return 'bg-amber-500/15 text-amber-400 border-amber-500/30';
+        }
+        function renderCountries(list) {
+            const grid = document.getElementById('countriesGrid');
+            document.getElementById('countryCount').textContent = list.length;
+            grid.innerHTML = list.map(c => `
+                <div onclick='openModal(${JSON.stringify(c).replace(/'/g, "&#39;")})' class="glass rounded-2xl p-4 hover:border-cyan-500/50 transition cursor-pointer flex flex-col justify-between shadow-md active:scale-[0.98]">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-3xl">${c.flag}</span>
+                                <div>
+                                    <h2 class="font-bold text-base">${c.name_ar}</h2>
+                                    <span class="text-[11px] text-slate-400">${c.name_en}</span>
+                                </div>
+                            </div>
+                            <span class="text-[10px] px-2 py-0.5 rounded-md border ${getBadgeColor(c.complexity_level)}">${c.complexity_level.split(' ')[0]}</span>
+                        </div>
+                        <div class="space-y-1.5 text-xs bg-slate-100/60 dark:bg-navy-900/60 p-3 rounded-xl">
+                            <div class="flex justify-between"><span class="text-slate-400">المنصة:</span><span class="font-semibold truncate max-w-[150px]">${c.single_window.name}</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">المسبق:</span><span class="font-semibold text-cyan-400 truncate max-w-[150px]">${c.pre_arrival_system.name}</span></div>
+                        </div>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-200 dark:border-slate-800 flex justify-between text-xs font-bold text-cyan-400">
+                        <span>تفاصيل الإجراءات</span><span>←</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openModal(c) {
+            document.getElementById('modalContent').innerHTML = `
+                <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-700">
+                    <div class="flex items-center gap-3">
+                        <span class="text-4xl">${c.flag}</span>
+                        <div>
+                            <h2 class="text-xl font-extrabold">${c.name_ar}</h2>
+                            <span class="text-xs text-slate-400">${c.region} • ${c.complexity_level}</span>
+                        </div>
+                    </div>
+                    <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700 font-bold">✕</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4 text-xs">
+                    <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-navy-900/80">
+                        <h3 class="font-bold text-cyan-400 mb-1">1️⃣ النافذة الجمركية الموحدة</h3>
+                        <p class="font-bold text-sm mb-1">${c.single_window.name}</p>
+                        <a href="${c.single_window.url}" target="_blank" class="text-cyan-400 underline">الموقع الرسمي ↗</a>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-navy-900/80">
+                        <h3 class="font-bold text-cyan-400 mb-1">2️⃣ التسجيل المسبق للشحنات</h3>
+                        <p class="font-bold">${c.pre_arrival_system.name}</p>
+                        <p class="text-slate-400 mt-1">⏱️ ${c.pre_arrival_system.lead_time}</p>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-navy-900/80">
+                        <h3 class="font-bold text-cyan-400 mb-1.5">3️⃣ المستندات الإلزامية</h3>
+                        <ul class="space-y-1 list-disc list-inside">${c.mandatory_documents.map(d => `<li>${d}</li>`).join('')}</ul>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-navy-900/80">
+                        <h3 class="font-bold text-cyan-400 mb-1.5">4️⃣ الجهات الرقابية</h3>
+                        <ul class="space-y-1 list-disc list-inside">${c.regulatory_bodies.map(b => `<li>${b}</li>`).join('')}</ul>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-navy-900/80 md:col-span-2">
+                        <h3 class="font-bold text-cyan-400 mb-1">5️⃣ الضرائب والاتفاقيات</h3>
+                        <p><strong>HS Code:</strong> ${c.taxes_and_duties.hs_code_digits} أرقام | <strong>الضريبة:</strong> ${c.taxes_and_duties.vat_standard}</p>
+                        <div class="flex flex-wrap gap-1 mt-2">${c.taxes_and_duties.key_agreements.map(a => `<span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-400">${a}</span>`).join('')}</div>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 md:col-span-2">
+                        <h3 class="font-bold text-amber-400 mb-1">⚠️ تنبيهات حرجة</h3>
+                        <ul class="space-y-1 list-disc list-inside text-amber-200">${c.critical_alerts.map(al => `<li>${al}</li>`).join('')}</ul>
+                    </div>
+                </div>
+            `;
+            document.getElementById('countryModal').classList.remove('hidden');
+        }
+
+        function closeModal() { document.getElementById('countryModal').classList.add('hidden'); }
+        function filterData() {
+            const q = document.getElementById('searchInput').value.toLowerCase().trim();
+            const reg = document.getElementById('regionFilter').value;
+            renderCountries(allCountries.filter(c => (reg === 'ALL' || c.region.includes(reg)) && (!q || c.name_ar.includes(q) || c.name_en.toLowerCase().includes(q) || c.single_window.name.toLowerCase().includes(q) || c.pre_arrival_system.name.toLowerCase().includes(q))));
+        }
+        function resetView() { document.getElementById('searchInput').value = ''; document.getElementById('regionFilter').value = 'ALL'; renderCountries(allCountries); }
+        function filterEasy() { renderCountries(allCountries.filter(c => c.complexity_level.includes('منخفض'))); }
+
+        document.getElementById('searchInput').addEventListener('input', filterData);
+        document.getElementById('regionFilter').addEventListener('change', filterData);
+        document.getElementById('themeToggle').addEventListener('click', () => document.documentElement.classList.toggle('dark'));
+        document.getElementById('countryModal').addEventListener('click', e => { if (e.target.id === 'countryModal') closeModal(); });
+
+        loadCountries();
+    </script>
+</body>
+</html>
