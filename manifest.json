@@ -1,0 +1,16 @@
+{
+  "name": "بوابة التخليص الجمركي العالمي",
+  "short_name": "دليل الجمارك",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0a0f1d",
+  "theme_color": "#06b6d4",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://flaticon.com",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
