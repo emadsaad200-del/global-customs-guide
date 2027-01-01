@@ -7,7 +7,7 @@
     <link rel="manifest" href="manifest.json">
     <title>دليل التخليص الجمركي العالمي</title>
     <link href="https://googleapis.com" rel="stylesheet">
-    <script src="https://telegram.org"></script>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         :root { --bg: #0a0f1d; --card: #131c31; --card-hover: #1a2540; --text: #f1f5f9; --muted: #94a3b8; --cyan: #06b6d4; --border: rgba(255,255,255,0.08); }
         body.light { --bg: #f1f5f9; --card: #ffffff; --card-hover: #f8fafc; --text: #0f172a; --muted: #64748b; --cyan: #0284c7; --border: rgba(0,0,0,0.08); }
@@ -116,7 +116,8 @@
     <nav class="bottom-nav">
         <button onclick="resetView()" class="nav-item active"><span>🏠</span>الرئيسية</button>
         <button onclick="filterEasy()" class="nav-item"><span>⚡</span>الأسرع تخليصاً</button>
-        <a href="https://t.me" target="_blank" class="nav-item"><span>🤖</span>بوت التعريفة</a>
+                <a href="https://t.me/tarrifabot" target="_blank" class="nav-item"><span>🤖</span>بوت التعريفة</a>
+
     </nav>
 
     <div id="countryModal" class="modal-bg">
@@ -160,7 +161,7 @@
         }
 
         function getFlagUrl(id) {
-            return 'https://flagcdn.com' + id.toLowerCase() + '.png';
+            return 'https://flagcdn.com/w80/' + id.toLowerCase() + '.png';
         }
 
         function renderCountries(list) {
